@@ -1,0 +1,84 @@
+{
+  "name": "Successful login after failed logins",
+  "type": "monitor",
+  "monitor_type": "bucket_level_monitor",
+  "enabled": true,
+  "schedule": {
+    "period": { "unit": "MINUTES", "interval": 1 }
+  },
+  "inputs": [
+    {
+      "search": {
+        "indices": ["wazuh-findings-v5-*"],
+        "query": {
+          "size": 0,
+          "query": {
+            "bool": {
+              "filter": [
+                {
+                  "range": {
+                    "@timestamp": {
+                      "gte": "{{period_end}}||-10m",
+                      "lte": "{{period_end}}",
+                      "format": "epoch_millis"
+                    }
+                  }
+                },
+                {
+                  "terms": {
+                    "event.action": ["authentication-failure", "logged-in"]
+                  }
+                }
+              ]
+            }
+          },
+          "aggregations": {
+            "composite_agg": {
+              "composite": {
+                "size": 50,
+                "sources": [
+                  { "source_ip": { "terms": { "field": "source.ip" } } },
+                  { "agent_name": { "terms": { "field": "wazuh.agent.name" } } },
+                  { "user_name": { "terms": { "field": "user.name" } } }
+                ]
+              },
+              "aggregations": {
+                "failed": {
+                  "filter": { "term": { "event.action": "authentication-failure" } },
+                  "aggregations": { "first_failure": { "min": { "field": "@timestamp" } } }
+                },
+                "succeeded": {
+                  "filter": { "term": { "event.action": "logged-in" } },
+                  "aggregations": { "last_success": { "max": { "field": "@timestamp" } } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "bucket_level_trigger": {
+        "name": "Successful login after 5+ failures (same account)",
+        "severity": "2",
+        "condition": {
+          "buckets_path": {
+            "failed": "failed._count",
+            "succeeded": "succeeded._count",
+            "first_failure": "failed>first_failure",
+            "last_success": "succeeded>last_success"
+          },
+          "parent_bucket_path": "composite_agg",
+          "script": {
+            "source": "params.failed >= 5 && params.succeeded >= 1 && params.last_success > params.first_failure",
+            "lang": "painless"
+          },
+          "gap_policy": "skip"
+        },
+        "actions": []
+      }
+    }
+  ]
+}

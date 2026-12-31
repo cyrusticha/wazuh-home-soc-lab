@@ -1,0 +1,35 @@
+# Built and validated in the Wazuh 5.0 dashboard on 31 Dec 2026, inside the
+# custom integration "cron-non-admin", promoted to the Custom space and run by
+# the detector "cron-non-admin-detector". The rule logic is exactly as tested;
+# only the author field was left out here.
+# See 02-cron-non-admin.md for build steps, test results and limits.
+logsource:
+  product: cron-non-admin
+tags:
+  - attack.persistence
+  - attack.t1053.003
+falsepositives:
+  - Software that installs cron jobs under its own service account
+level: high
+status: experimental
+enabled: true
+detection:
+  condition: selection and not admins and not listing
+  selection:
+    event.dataset: sysmon
+    process.name: crontab
+    event.action: started
+  admins:
+    user.name:
+      - root
+      - ubuntu
+  listing:
+    process.command_line|endswith: '-l'
+metadata:
+  title: Cron job created by a non-admin user - {{user.name}}
+  description: >-
+    Detects the crontab command being run by a user who is not an administrator
+    (root or ubuntu on this lab). Editing cron is a common way to keep access to
+    a Linux host, MITRE ATT&CK T1053.003. Listing (crontab -l) is excluded.
+  references:
+    - https://attack.mitre.org/techniques/T1053/003/

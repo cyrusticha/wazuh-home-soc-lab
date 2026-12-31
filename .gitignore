@@ -1,0 +1,11 @@
+# VM images and installers
+*.ova
+*.iso
+*.7z
+*.vdi
+
+# Password lists and secrets
+*passwords*.txt
+*.env
+*.pem
+*.key
