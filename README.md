@@ -19,7 +19,7 @@ A home security operations lab on one Windows laptop. A Wazuh 5.0 server collect
 | Detection | Type | Status |
 | --- | --- | --- |
 | [Brute force that succeeds](detections/01-brute-force-success.md) | Alerting monitor, adapted from a Wazuh example | Built, fired on a real attack, two no-alert tests need a retest |
-| [Cron job added by a non-admin user](detections/02-cron-non-admin.md) | YAML rule | Built and tested |
+| [Cron job added by a non-admin user](detections/02-cron-non-admin.md) | YAML rule | Built and fired on a test user. One known gap, not fixed yet |
 
 ## Lab layout
 
@@ -35,7 +35,7 @@ All machines share one VirtualBox NAT network, 10.0.50.0/24. They can reach each
 
 The [build log](build-log.md) records how each machine was set up, and [lessons learned](lessons-learned.md) records what broke.
 
-Times in the text are UTC unless a page says otherwise. Dashboard screenshots show West Africa Time (WAT, UTC+1), so they read one hour later.
+Times in the scenario and detection pages are UTC unless a page says otherwise. Dashboard screenshots show West Africa Time (WAT, UTC+1), so they read one hour later.
 
 ## Safety
 

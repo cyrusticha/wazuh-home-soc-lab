@@ -14,7 +14,7 @@ The detection fires when **all** of `selection` is true and **neither** exclusio
 
 - `selection`: a Sysmon process-start event (`event.dataset: sysmon`, `event.action: started`) where `process.name` is `crontab`. That is the moment someone runs the crontab command.
 - `not admins`: drop it if `user.name` is `root` or `ubuntu` (my two admin accounts on this lab). Those are expected to manage cron.
-- `not listing`: drop it if the command just ends in `-l` (`crontab -l`), which only *reads* the cron table and changes nothing.
+- `not listing`: drop it if the command ends in `-l`. This is meant to skip `crontab -l`, which only *reads* the cron table, but it is too loose (see limits).
 
 Severity is **high**, and the title carries the username (`{{user.name}}`), so the alert reads "Cron job created by a non-admin user - analyst" and the triage name tells you who straight away.
 

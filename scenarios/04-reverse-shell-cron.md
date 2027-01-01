@@ -55,7 +55,7 @@ Note: the reverse shell was aimed at 10.0.50.7 (Ubuntu itself) by mistake. It go
 
 ## Detection
 
-All three were detected within about 8 seconds, through Sysmon and the built-in `linux` integration. The attack produced 8 findings (the reverse shell and cron each matched more than one command line). The screenshot shows 10, because 2 others came about four minutes before the attack.
+All three were detected within about 8 seconds, through Sysmon and the built-in `linux` integration. The attack produced 8 Sysmon findings (the reverse shell and cron each matched more than one command line). The screenshot is filtered to Sysmon and shows 10, because 2 others came about four minutes before the attack.
 
 ![The reverse shell, cron and SSH-key findings](../screenshots/04-findings.png)
 
