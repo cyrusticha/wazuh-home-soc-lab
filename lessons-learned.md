@@ -5,7 +5,7 @@
 | Date | What happened | Cause | Fix |
 | --- | --- | --- | --- |
 | 28 Dec 2026 | The Ubuntu agent was installed but not running | The service had never been started | Enabled and started it |
-| 29 Dec 2026 | A real attack raised no alert | Wazuh's analysis engine was down after an unclean shutdown left an old process ID file ([issue 41232](https://github.com/wazuh/wazuh/issues/41232)) | Deleted the old file and restarted Wazuh. I now shut the server down cleanly |
+| 29 Dec 2026 | A real attack raised no alert until the engine was fixed, about 72 minutes later | Wazuh's analysis engine was down after an unclean shutdown left an old process ID file ([issue 41232](https://github.com/wazuh/wazuh/issues/41232)) | Deleted the old file and restarted Wazuh. I now shut the server down cleanly |
 | 29 Dec 2026 | Kali could not reach Ubuntu | Not confirmed | Restarting all three machines cleared it |
 | 31 Dec 2026 | Sysmon would not reinstall on Ubuntu | A damaged library file | Restored a snapshot and installed it again |
 

@@ -65,7 +65,7 @@ The first run in the screenshot failed because I typed `-L`, which reads usernam
 
 ## Detection
 
-![The authentication-failure findings from the attack, with Kali 10.0.50.8 in source.ip](../screenshots/01-findings.png)
+![The findings for poc-attacker from the attack, all stamped when the engine came back](../screenshots/01-findings.png)
 
 | Field | Value in the finding |
 | --- | --- |
@@ -88,11 +88,11 @@ Questions to answer from the logs:
 
 ![21 authentication failure findings from 10.0.50.8](../screenshots/01-findings-count.png)
 
-**Verdict:** This is a **true positive**: a real SSH brute-force attempt. On 29 Dec 2026, the host at 10.0.50.8 made 10 rapid password guesses against the SSH service on the Ubuntu server (10.0.50.7) as user `poc-attacker`, all within about 9 seconds. The attack **failed**: every guess was rejected, `poc-attacker` is not a real account on the machine, and no login from that address succeeded. Impact is low because nothing was compromised, but the behaviour is a clear reconnaissance or access attempt and should not be ignored. **Recommended actions:** confirm `poc-attacker` is not a legitimate account, note the source address 10.0.50.8, and consider automatically blocking an address after a set number of failures (for example with fail2ban or a Wazuh active response) so repeated attempts are stopped without an analyst watching.
+**Verdict:** This is a **true positive**: a real SSH brute-force attempt. On 29 Dec 2026, the host at 10.0.50.8 made 10 rapid password guesses against the SSH service on the Ubuntu server (10.0.50.7) as user `poc-attacker`, all within about 9 seconds. The attack **failed**: every guess was rejected, `poc-attacker` is not a real account on the machine, and no login from that address succeeded. Impact is low because nothing was compromised, but the behaviour is a clear credential access attempt and should not be ignored. **Recommended actions:** confirm `poc-attacker` is not a legitimate account, note the source address 10.0.50.8, and consider automatically blocking an address after a set number of failures (for example with fail2ban or a Wazuh active response) so repeated attempts are stopped without an analyst watching.
 
 ## Gaps
 
-Wazuh's analysis engine (`wazuh-manager-analysisd`) was not running during the attack, so the events were refused before they could be decoded. It did not start because of a leftover process ID file from before the restart. The first attack (29 Dec 2026, 19:28:54 UTC) raised no alert, and the findings page showed nothing from any time after 18:56 UTC.
+Wazuh's analysis engine (`wazuh-manager-analysisd`) was not running during the attack, so the events were refused before they could be decoded. It did not start because of a leftover process ID file from before the restart. The first attack (29 Dec 2026, 19:28:54 UTC) raised no alert until the engine was fixed, about 72 minutes later. Until then, the findings page showed nothing from any time after 18:56 UTC.
 
 | Check | Result |
 | --- | --- |

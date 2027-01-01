@@ -43,7 +43,7 @@ The attacker was a throwaway non-admin account, `analyst`, created with `sudo us
 | --- | --- | --- |
 | Non-admin (`analyst`) installs a cron job | Finding from this rule | **Pass.** High finding "Cron job created by a non-admin user - analyst", about 1 min later. See `det-02-cron-findings.png`. |
 | Admin (`ubuntu`) installs a cron job | No finding from this rule | **Pass.** `ubuntu`'s crontab *was* recorded as a Sysmon event (7 `started` events over 24h), but this rule produced **zero** findings for it. Across 24h the rule fired exactly once, for `analyst` only. |
-| Non-admin lists cron with `crontab -l` | No finding from this rule | Not run. Excluded by design (`not listing`), because the command only ends in `-l`. |
+| Non-admin lists cron with `crontab -l` | No finding from this rule | Not run. Excluded by design (`not listing`), because the command ends in `-l`. |
 
 The negative test is the important half: it proves the rule discriminates by admin status rather than firing on every cron job.
 
@@ -72,6 +72,7 @@ The lesson: count **sensors**, not alerts. Several alerts from one sensor is sti
 
 - **Admins are a hardcoded list.** The rule trusts `root` and `ubuntu` by name. It cannot read who is actually in the sudo group, so a new legitimate admin would trip it until added, and an attacker who compromises the `ubuntu` account would slip under it.
 - **Only covers the `crontab` command.** Writing a job straight into `/etc/cron.d`, `/etc/crontab`, a user's crontab file, or a systemd timer would not run `crontab`, so this rule would not see it. Those need file-integrity monitoring instead.
+- **The listing exclusion is too loose.** The rule skips any command ending in `-l`, so installing a job from a file such as `/tmp/job-l` would also be skipped. A later review of the rule found this. It is not fixed or tested yet.
 - **Depends on Sysmon.** No Sysmon on the host means no event and no alert.
 - **Overlaps the built-in rules** (see above). Its value is the focused non-admin filter, not extra coverage.
 - **Service accounts.** Software that installs cron jobs under its own non-admin service account would fire this. On a real host you would add those accounts to the admin exclusion.
